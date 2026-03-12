@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registro y Control de Incidencias</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login/Register Section -->
+    <div id="authSection" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-circle">📋</div>
+            </div>
+            <h1>Sistema de Incidencias</h1>
+            <p class="auth-subtitle">Gestiona tus incidencias operativas</p>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form active">
+                <h2>Iniciar Sesión</h2>
+                <form id="formLogin">
+                    <div class="form-group">
+                        <input type="email" id="loginEmail" placeholder="Correo electrónico" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="loginPassword" placeholder="Contraseña" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large">Ingresar</button>
+                </form>
+                <p class="auth-toggle">¿No tienes cuenta? <a href="#" onclick="toggleAuth()">Regístrate</a></p>
+                <div class="demo-credentials">
+                    <p><strong>Cuenta demo:</strong></p>
+                    <p>Email: admin@test.com</p>
+                    <p>Contraseña: admin123</p>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form">
+                <h2>Crear Cuenta</h2>
+                <form id="formRegister">
+                    <div class="form-group">
+                        <input type="text" id="registerNombre" placeholder="Nombre completo" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="registerEmail" placeholder="Correo electrónico" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="registerPassword" placeholder="Contraseña" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large">Crear Cuenta</button>
+                </form>
+                <p class="auth-toggle">¿Ya tienes cuenta? <a href="#" onclick="toggleAuth()">Inicia sesión</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appSection" class="app-container" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>📋 Sistema de Incidencias</h1>
+            </div>
+            <div class="header-right">
+                <span class="user-info">Bienvenido, <strong id="userName"></strong></span>
+                <button class="btn btn-logout" id="logoutBtn">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="app-content">
+            <button class="btn btn-action btn-new-incidencia" id="btnNewIncidencia">
+                ➕ Nueva Incidencia
+            </button>
+
+            <!-- Incidencias Table -->
+            <div class="incidencias-section">
+                <h2>Mis Incidencias</h2>
+                <div class="table-wrapper">
+                    <table id="incidenciasTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tipo</th>
+                                <th>Área</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New/Edit Incidencia -->
+    <div id="incidenciaModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nueva Incidencia</h2>
+                <button class="modal-close" id="closeIncidenciaModal">&times;</button>
+            </div>
+            <form id="incidenciaForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo de Incidencia*</label>
+                        <select id="tipo" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Inspección">Inspección</option>
+                            <option value="Falla Técnica">Falla Técnica</option>
+                            <option value="Seguridad">Seguridad</option>
+                            <option value="Mantenimiento">Mantenimiento</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Área*</label>
+                        <input type="text" id="area" placeholder="Ej: Producción, Almacén" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha*</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Estado*</label>
+                        <select id="estado" required>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En Proceso">En Proceso</option>
+                            <option value="Resuelto">Resuelto</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción*</label>
+                    <textarea id="descripcion" placeholder="Escriba la descripción detallada..." required></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelIncidenciaBtn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Incidencia</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: View Details -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content modal-detail">
+            <div class="modal-header">
+                <h2>Detalle de Incidencia</h2>
+                <button class="modal-close" id="closeDetailModal">&times;</button>
+            </div>
+            <div class="detail-body">
+                <div class="detail-row">
+                    <div class="detail-item">
+                        <label>Tipo</label>
+                        <p id="detailTipo"></p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Área</label>
+                        <p id="detailArea"></p>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-item">
+                        <label>Fecha</label>
+                        <p id="detailFecha"></p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Estado</label>
+                        <p id="detailEstado"></p>
+                    </div>
+                </div>
+                <div class="detail-full">
+                    <label>Descripción</label>
+                    <p id="detailDescripcion"></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning" id="editDetailBtn">Editar</button>
+                <button type="button" class="btn btn-danger" id="deleteDetailBtn">Eliminar</button>
+                <button type="button" class="btn btn-secondary" id="closeDetailBtn">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notificationToast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
